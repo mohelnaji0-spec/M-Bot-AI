@@ -8,113 +8,108 @@ sendButton.onclick = sendMessage;
 
 input.addEventListener("keydown", function(e){
 
-if(e.key === "Enter"){
-
-sendMessage();
-
-}
+    if(e.key === "Enter"){
+        sendMessage();
+    }
 
 });
-
 
 
 async function sendMessage(){
 
+    const text = input.value.trim();
 
-const text = input.value.trim();
-
-
-if(!text) return;
+    if(!text) return;
 
 
-
-chat.innerHTML += `
-
-<div class="message user">
-
-${text}
-
-</div>
-
-`;
+    chat.innerHTML += `
+    <div class="message user">
+        ${text}
+    </div>
+    `;
 
 
-
-input.value="";
-
+    input.value = "";
 
 
-const loading = document.createElement("div");
+    const loading = document.createElement("div");
 
-loading.className="message ai";
+    loading.className = "message ai";
 
-loading.innerText="جاري التفكير...";
+    loading.innerText = "جاري التفكير...";
 
-
-chat.appendChild(loading);
+    chat.appendChild(loading);
 
 
 
-try{
+    try{
 
 
-const response = await fetch("/api/chat",{
+        const response = await fetch("/api/chat",{
 
+            method:"POST",
 
-method:"POST",
+            headers:{
+                "Content-Type":"application/json"
+            },
 
-headers:{
+            body:JSON.stringify({
+                message:text
+            })
 
-"Content-Type":"application/json"
-
-},
-
-
-body:JSON.stringify({
-
-message:text
-
-})
-
-
-});
+        });
 
 
 
-const data = await response.json();
+        const raw = await response.text();
+
+
+        let data;
+
+
+        try{
+
+            data = JSON.parse(raw);
+
+        }catch{
+
+            data = {
+                error: raw
+            };
+
+        }
 
 
 
-loading.remove();
+        loading.remove();
 
 
 
-chat.innerHTML += `
+        chat.innerHTML += `
 
-<div class="message ai">
+        <div class="message ai">
 
-${data.reply || data.error}
+        ${data.reply || data.error || "لا يوجد رد"}
 
-</div>
+        </div>
 
-`;
-
-
-
-}
-
-catch(error){
-
-
-loading.innerText = 
-"خطأ: " + error.message;
-
-
-}
+        `;
 
 
 
-chat.scrollTop = chat.scrollHeight;
+    }
 
+    catch(error){
+
+
+        loading.innerText =
+        "خطأ في الاتصال: " + error.message;
+
+
+    }
+
+
+
+    chat.scrollTop = chat.scrollHeight;
 
 }
